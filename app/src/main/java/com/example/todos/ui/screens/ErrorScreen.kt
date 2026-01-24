@@ -96,3 +96,18 @@ fun ErrorScreenPreview() {
         onRetry = {}
     )
 }
+
+@Composable
+fun ErrorScreen(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(message, color = Color.Red)
+        Spacer(modifier = Modifier.height(10.dp))
+        Button(onClick = onRetry) {
+            Text("Retry")
+        }
+    }
+}

@@ -156,3 +156,39 @@ fun UserItemPreview() {
 
     UserItem(user = sampleUser)
 }
+@Composable
+fun UserListScreen(
+    users: List<User>,
+    onUserClick: (User) -> Unit
+) {
+    LazyColumn {
+        items(users) { user ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+                    .clickable { onUserClick(user) },
+                elevation = CardDefaults.cardElevation(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+
+                    // 🔹 ICON PLACEHOLDER (USER)
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "User Icon"
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column {
+                        Text(user.name, fontWeight = FontWeight.Bold)
+                        Text(user.email)
+                    }
+                }
+            }
+        }
+    }
+}

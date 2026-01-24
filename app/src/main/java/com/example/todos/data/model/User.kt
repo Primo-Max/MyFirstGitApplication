@@ -2,10 +2,6 @@ package com.example.todos.data.model
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Data class representing a User from JSONPlaceholder API
- * Uses @SerializedName for proper JSON parsing with Gson
- */
 data class User(
     @SerializedName("id")
     val id: Int,
@@ -32,9 +28,6 @@ data class User(
     val company: Company
 )
 
-/**
- * Nested data class for user's address
- */
 data class Address(
     @SerializedName("street")
     val street: String,
@@ -52,9 +45,6 @@ data class Address(
     val geo: Geo
 )
 
-/**
- * Nested data class for geographical coordinates
- */
 data class Geo(
     @SerializedName("lat")
     val lat: String,
@@ -63,16 +53,14 @@ data class Geo(
     val lng: String
 )
 
-/**
- * Nested data class for user's company
- */
 data class Company(
     @SerializedName("name")
     val name: String,
 
     @SerializedName("catchPhrase")
-    val catchPhrase:  String,
+    val catchPhrase: String,
 
     @SerializedName("bs")
     val bs: String
 )
+

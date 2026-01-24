@@ -82,3 +82,25 @@ fun MainScreen(
         }
     }
 }
+
+when (uiState) {
+    is UserState.Loading -> LoadingScreen()
+
+    is UserState.UserList -> UserListScreen(
+    users = uiState.users,
+    onUserClick = {
+        viewModel.loadTodos(it.id, it.name)
+    }
+    )
+
+    is UserState.TodoList -> TodoScreen(
+    userName = uiState.userName,
+    todos = uiState.todos,
+    onBack = { viewModel.loadUsers() }
+    )
+
+    is UserState.Error -> ErrorScreen(
+    message = uiState.message,
+    onRetry = { viewModel.loadUsers() }
+    )
+}

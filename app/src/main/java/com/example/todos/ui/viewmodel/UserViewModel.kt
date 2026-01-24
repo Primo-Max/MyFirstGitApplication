@@ -80,3 +80,37 @@ class UserViewModel :  ViewModel() {
         loadUsers()
     }
 }
+class UserViewModel(
+    private val repository: UserRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<UserState>(UserState.Loading)
+    val uiState: StateFlow<UserState> = _uiState
+
+    fun loadUsers() {
+        viewModelScope.launch {
+            _uiState.value = UserState.Loading
+            repository.fetchUsers()
+                .onSuccess {
+                    _uiState.value = UserState.UserList(it)
+                }
+                .onFailure {
+                    _uiState.value = UserState.Error("Failed to load users")
+                }
+        }
+    }
+
+    fun loadTodos(userId: Int, userName: String) {
+        viewModelScope.launch {
+            _uiState.value = UserState.Loading
+            repository.fetchUserTodos(userId)
+                .onSuccess {
+                    _uiState.value = UserState.TodoList(userName, it)
+                }
+                .onFailure {
+                    _uiState.value = UserState.Error("Failed to load todos")
+                }
+        }
+    }
+}
+

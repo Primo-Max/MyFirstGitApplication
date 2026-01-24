@@ -47,6 +47,15 @@ class UserRepository {
                 // Network error, timeout, or parsing error
                 Result.failure(e)
             }
+
         }
+    }
+}
+suspend fun fetchUserTodos(userId: Int): Result<List<Todo>> {
+    return try {
+        val todos = apiService.getTodosByUser(userId)
+        Result.success(todos)
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

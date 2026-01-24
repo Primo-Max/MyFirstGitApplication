@@ -26,3 +26,19 @@ sealed class UserState {
      */
     data class Error(val message: String) : UserState()
 }
+sealed class UserState {
+    object Loading : UserState()
+
+    data class UserList(
+        val users: List<User>
+    ) : UserState()
+
+    data class TodoList(
+        val userName: String,
+        val todos: List<Todo>
+    ) : UserState()
+
+    data class Error(
+        val message: String
+    ) : UserState()
+}
