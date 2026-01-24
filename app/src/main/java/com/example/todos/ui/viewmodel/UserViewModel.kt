@@ -28,12 +28,12 @@ class UserViewModel : ViewModel() {
 
             result.onSuccess { users ->
 
-                // 🔽 Isang user lang papalitan (example: user na may id = 1)
+
                 val editedUsers = users.map { user ->
                     if (user.id == 1) {
                         user.copy(
-                            name = "RHYVAC LAWRENCE HASSAN",
-                            email = "RHYVAC@gmail.com"
+                            name = "BEJAY DAYAO",
+                            email = "bejay01@gmail.com"
                         )
                     } else {
                         user
