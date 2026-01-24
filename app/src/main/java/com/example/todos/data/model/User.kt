@@ -27,7 +27,6 @@ data class User(
     @SerializedName("company")
     val company: Company
 )
-
 data class Address(
     @SerializedName("street")
     val street: String,
@@ -63,4 +62,3 @@ data class Company(
     @SerializedName("bs")
     val bs: String
 )
-

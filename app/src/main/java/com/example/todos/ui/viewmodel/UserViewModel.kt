@@ -1,116 +1,68 @@
 package com.example.todos.ui.viewmodel
 
-import androidx.lifecycle. ViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.todos.data.repository.UserRepository
 import com.example.todos.domain.UserState
-import kotlinx.coroutines.flow. MutableStateFlow
-import kotlinx. coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.net.UnknownHostException
-import java.net.SocketTimeoutException
 
-/**
- * ViewModel for managing user list UI state
- * Uses StateFlow for reactive state management
- * Survives configuration changes (like screen rotation)
- */
-class UserViewModel :  ViewModel() {
+class UserViewModel : ViewModel() {
 
-    // Repository instance
     private val repository = UserRepository()
 
-    // Mutable state flow - private, can only be modified within ViewModel
     private val _userState = MutableStateFlow<UserState>(UserState.Loading)
+    val userState: StateFlow<UserState> = _userState.asStateFlow()
 
-    // Public immutable state flow - exposed to UI
-    // UI can collect this but cannot modify it
-    val userState:  StateFlow<UserState> = _userState.asStateFlow()
-
-    // Automatically load users when ViewModel is created
     init {
         loadUsers()
     }
 
-    /**
-     * Loads users from the repository
-     * Launched in viewModelScope - automatically cancelled when ViewModel is cleared
-     */
-    fun loadUsers() {
-        // Launch coroutine in viewModelScope
-        viewModelScope. launch {
-            // Set state to Loading
-            _userState. value = UserState.Loading
-
-            // Call repository to get users
-            val result = repository.getUsers()
-
-            // Handle the result
-            result.onSuccess { users ->
-                // On success, update state with user list
-                _userState.value = UserState.Success(users)
-            }.onFailure { exception ->
-                // On failure, update state with error message
-                // Provide user-friendly error messages based on exception type
-                val errorMessage = when (exception) {
-                    is UnknownHostException -> {
-                        // No internet connection
-                        "No internet connection. Please check your network settings."
-                    }
-                    is SocketTimeoutException -> {
-                        // Request timeout
-                        "Connection timeout. Please try again."
-                    }
-                    else -> {
-                        // Other errors (HTTP errors, parsing errors, etc.)
-                        exception.message ?: "An unknown error occurred"
-                    }
-                }
-                _userState.value = UserState.Error(errorMessage)
-            }
-        }
-    }
-
-    /**
-     * Retry function to reload users after an error
-     * Can be called from the Error screen
-     */
-    fun retry() {
-        loadUsers()
-    }
-}
-class UserViewModel(
-    private val repository: UserRepository
-) : ViewModel() {
-
-    private val _uiState = MutableStateFlow<UserState>(UserState.Loading)
-    val uiState: StateFlow<UserState> = _uiState
-
     fun loadUsers() {
         viewModelScope.launch {
-            _uiState.value = UserState.Loading
-            repository.fetchUsers()
-                .onSuccess {
-                    _uiState.value = UserState.UserList(it)
+            _userState.value = UserState.Loading
+
+            val result = repository.getUsers()
+
+            result.onSuccess { users ->
+
+                // 🔽 Isang user lang papalitan (example: user na may id = 1)
+                val editedUsers = users.map { user ->
+                    if (user.id == 1) {
+                        user.copy(
+                            name = "RHYVAC LAWRENCE HASSAN",
+                            email = "RHYVAC@gmail.com"
+                        )
+                    } else {
+                        user
+                    }
                 }
-                .onFailure {
-                    _uiState.value = UserState.Error("Failed to load users")
-                }
+
+                _userState.value = UserState.UserList(editedUsers)
+
+            }.onFailure { error ->
+                _userState.value = UserState.Error(
+                    error.message ?: "Failed to load users"
+                )
+            }
         }
     }
 
     fun loadTodos(userId: Int, userName: String) {
         viewModelScope.launch {
-            _uiState.value = UserState.Loading
-            repository.fetchUserTodos(userId)
-                .onSuccess {
-                    _uiState.value = UserState.TodoList(userName, it)
-                }
-                .onFailure {
-                    _uiState.value = UserState.Error("Failed to load todos")
-                }
+            _userState.value = UserState.Loading
+
+            val result = repository.getTodosByUser(userId)
+
+            result.onSuccess { todos ->
+                _userState.value = UserState.TodoList(userName, todos)
+            }.onFailure { error ->
+                _userState.value = UserState.Error(
+                    error.message ?: "Failed to load todos"
+                )
+            }
         }
     }
 }
-
