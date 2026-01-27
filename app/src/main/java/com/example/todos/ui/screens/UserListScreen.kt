@@ -8,11 +8,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward // ✅ Fixed Deprecated Icon
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,14 +29,12 @@ fun UserListWithBack(
     onUserClick: (User) -> Unit,
     onBack: () -> Unit
 ) {
-    // States para sa Search
     var isSearchActive by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
-    // Dito mo palitan ang kulay para sa buong screen
+    // Blue Theme
     val themeColor = Color(0xFF2196F3)
 
-    // Filter logic
     val filteredUsers = users.filter {
         it.name.contains(searchQuery, ignoreCase = true) ||
                 it.email.contains(searchQuery, ignoreCase = true)
@@ -53,9 +51,11 @@ fun UserListWithBack(
                             placeholder = { Text("Search users...", color = Color.White.copy(alpha = 0.7f)) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
+                            // ✅ FIX: Inayos ang parameter names para sa Material 3
                             colors = TextFieldDefaults.colors(
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
+                                disabledContainerColor = Color.Transparent,
                                 focusedTextColor = Color.White,
                                 unfocusedTextColor = Color.White,
                                 cursorColor = Color.White,
@@ -102,7 +102,6 @@ fun UserListWithBack(
                 items(filteredUsers) { user ->
                     UserItemRow(user = user, accentColor = themeColor, onClick = { onUserClick(user) })
 
-                    // SEPARATION LINE
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         thickness = 0.5.dp,
@@ -143,6 +142,12 @@ fun UserItemRow(user: User, accentColor: Color, onClick: () -> Unit) {
             }
         }
 
-        Icon(Icons.Default.ArrowForward, null, tint = Color.LightGray, modifier = Modifier.size(20.dp))
+        // ✅ FIX: Ginamit ang AutoMirrored version ng ArrowForward
+        Icon(
+            Icons.AutoMirrored.Filled.ArrowForward,
+            null,
+            tint = Color.LightGray,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
