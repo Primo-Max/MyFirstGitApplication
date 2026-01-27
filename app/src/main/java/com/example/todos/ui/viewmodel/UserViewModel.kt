@@ -32,8 +32,8 @@ class UserViewModel : ViewModel() {
                 val editedUsers = users.map { user ->
                     if (user.id == 1) {
                         user.copy(
-                            name = "BEJAY DAYAO",
-                            email = "bejay01@gmail.com"
+                            name = "Kirby Narzoles",
+                            email = "kirbynarzoles01@gmail.com"
                         )
                     } else {
                         user
